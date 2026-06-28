@@ -1,0 +1,166 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ifm-color-primary: #0a2c7e;
+    --ifm-color-primary-dark: #092871;
+    --ifm-color-primary-darker: #08256a;
+    --ifm-color-primary-darkest: #061f57;
+    --ifm-color-primary-light: #0b318c;
+    --ifm-color-primary-lighter: #0c3494;
+    --ifm-color-primary-lightest: #0f3fae;
+    --ruyi-logo-blue: #10247a;
+    --ruyi-logo-yellow: #f5b926;
+    --brand: #5d84b3;
+    --dark: #282c34;
+    --deepdark: #20232a;
+    --light: #373940;
+    --text: #1a1a1a;
+    --subtle: #767676;
+    --divider: #ececec;
+    --tintColor: #f7f7f7;
+    --ifm-background-color: #f5f5f7;
+    --home-title-color: #123d91;
+    --home-subtitle-color: #515154;
+    --home-ruyi-light-blue: #d9e0f3;
+    --home-ruyi-light-gold: #fdefc3;
+    --home-ruyi-blue: #90b3ff;
+    --home-secondary-text: #404756;
+    --home-text: #1c1e21;
+    --home-feature-background-1: #f1dbfc;
+    --home-feature-background-2: #e1eefc;
+    --home-feature-background-3: #d4f3e7;
+    --home-code-red: #d73a49;
+    --home-code-purple: #6f42c1;
+    --home-code-green: #22863a;
+  }
+
+  html {
+    font-size: 17px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: Geist, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--ifm-background-color);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  a {
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .pi-shell {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at top left, rgba(10, 44, 126, 0.08), transparent 30%),
+      linear-gradient(180deg, #ffffff 0%, var(--ifm-background-color) 100%);
+    color: var(--text);
+  }
+
+  .pi-navbar {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(3px);
+    border-bottom: 1px solid var(--divider);
+    box-shadow: 0 10px 30px rgba(12, 30, 60, 0.05);
+  }
+
+  .pi-surface {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(236, 236, 236, 0.95);
+    box-shadow: 0 12px 32px rgba(12, 30, 60, 0.08);
+  }
+
+  .pi-card {
+    background: #fff;
+    border: 1px solid var(--divider);
+    border-radius: 1rem;
+    box-shadow: 0 10px 24px rgba(12, 30, 60, 0.08);
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out;
+  }
+
+  .pi-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 32px rgba(12, 30, 60, 0.14);
+    border-color: rgba(10, 44, 126, 0.22);
+  }
+
+  .pi-button-primary,
+  .pi-button-secondary,
+  .pi-button-tertiary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.72rem 1.6rem;
+    font-weight: 600;
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, opacity 0.2s ease-out;
+  }
+
+  .pi-button-primary:hover,
+  .pi-button-secondary:hover,
+  .pi-button-tertiary:hover {
+    transform: translateY(-0.125rem);
+  }
+
+  .pi-button-primary {
+    color: #fff;
+    background: linear-gradient(180deg, var(--ifm-color-primary) 0%, #071e58 100%);
+    box-shadow: 0 10px 24px rgba(10, 44, 126, 0.26);
+  }
+
+  .pi-button-primary:hover {
+    box-shadow: 0 14px 28px rgba(10, 44, 126, 0.34);
+  }
+
+  .pi-button-secondary {
+    color: var(--ifm-color-primary);
+    background: #f4eedb;
+    box-shadow: 0 10px 24px rgba(173, 145, 87, 0.16);
+  }
+
+  .pi-button-secondary:hover {
+    box-shadow: 0 14px 28px rgba(173, 145, 87, 0.24);
+  }
+
+  .pi-button-tertiary {
+    color: #002677;
+    background: #fce8a4;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .pi-chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    border: 1px solid var(--divider);
+    background: #fff;
+    color: var(--subtle);
+  }
+
+  .pi-section-title {
+    color: var(--home-title-color);
+    letter-spacing: -0.02em;
+  }
+}
