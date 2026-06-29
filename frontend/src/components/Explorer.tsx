@@ -361,7 +361,7 @@ export default function Explorer() {
           ) : activeTab === 'devices' ? (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {filteredDevices.map((device) => {
-                const relatedVariants = (hierarchy[`device:${device.id}`] || [])
+                const relatedVariants = (device.related || [])
                   .filter((ref) => ref.startsWith('device-variant:'))
                   .map((ref) => ref.split(':')[1]);
 
@@ -397,7 +397,7 @@ export default function Explorer() {
           ) : (
             <div className="space-y-3">
               {filteredPackages.map((pkg) => (
-                <Link to={`/package/${pkg.category}/${pkg.package}`} key={`${pkg.category}-${pkg.package}-${pkg.version}`} className="block">
+                <Link to={`/package/${pkg.category}/${pkg.package}/${pkg.version}`} key={`${pkg.category}-${pkg.package}-${pkg.version}`} className="block">
                   <article className="pi-card p-4">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div>

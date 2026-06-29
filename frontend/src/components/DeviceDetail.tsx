@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getEntityDetail, getHierarchy, getPackages } from '../api';
 import { useI18n } from '../i18n';
-import { ArrowLeft, Server, Package as PackageIcon } from 'lucide-react';
+import { ArrowLeft, Server, Package as PackageIcon, Cpu, Layers } from 'lucide-react';
 
 export default function DeviceDetail() {
   const { id } = useParams<{ id: string }>();
@@ -58,7 +58,22 @@ export default function DeviceDetail() {
     key.startsWith('device-variant:') && hierarchy[key].includes(deviceId)
   );
 
-  // Find image combos for those variants
+  // Find CPUs for those variants
+  const cpus = Object.keys(hierarchy).filter((key) => 
+    key.startsWith('cpu:') && variants.some(v => hierarchy[key].includes(v))
+  );
+
+  // Find uarches for those CPUs
+  const uarches = Object.keys(hierarchy).filter((key) => 
+    key.startsWith('uarch:') && cpus.some(c => hierarchy[key].includes(c))
+  );
+
+  // Find arches for those uarches
+  const arches = Object.keys(hierarchy).filter((key) => 
+    key.startsWith('arch:') && uarches.some(u => hierarchy[key].includes(u))
+  );
+
+  // Find image combos for variants
   const imageCombos = new Set<string>();
   variants.forEach((variant) => {
     hierarchy[variant]?.forEach((ref) => {
@@ -116,6 +131,42 @@ export default function DeviceDetail() {
                     <dd className="mt-1 font-medium">{device.data.device.manufacturer}</dd>
                   </div>
                 )}
+                {arches.length > 0 && (
+                  <div>
+                    <dt className="text-[var(--subtle)] flex items-center gap-1"><Layers className="h-3 w-3" /> {t('architectures')}</dt>
+                    <dd className="mt-1 flex flex-wrap gap-2">
+                      {arches.map(a => (
+                        <span key={a} className="rounded-md bg-[var(--tintColor)] px-2 py-1 text-xs font-mono text-[var(--subtle)]">
+                          {a.replace('arch:', '')}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+                {uarches.length > 0 && (
+                  <div>
+                    <dt className="text-[var(--subtle)] flex items-center gap-1"><Cpu className="h-3 w-3" /> UArchs</dt>
+                    <dd className="mt-1 flex flex-wrap gap-2">
+                      {uarches.map(a => (
+                        <span key={a} className="rounded-md bg-[var(--tintColor)] px-2 py-1 text-xs font-mono text-[var(--subtle)]">
+                          {a.replace('uarch:', '')}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+                {cpus.length > 0 && (
+                  <div>
+                    <dt className="text-[var(--subtle)] flex items-center gap-1"><Cpu className="h-3 w-3" /> {t('cpus')}</dt>
+                    <dd className="mt-1 flex flex-wrap gap-2">
+                      {cpus.map(c => (
+                        <span key={c} className="rounded-md bg-[var(--tintColor)] px-2 py-1 text-xs font-mono text-[var(--subtle)]">
+                          {c.replace('cpu:', '')}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                )}
                 {variants.length > 0 && (
                   <div>
                     <dt className="text-[var(--subtle)]">{t('variants')} ({variants.length})</dt>
@@ -145,7 +196,7 @@ export default function DeviceDetail() {
               {supportedPackages.length > 0 ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {supportedPackages.map(pkg => (
-                    <Link to={`/package/${pkg.category}/${pkg.package}`} key={`${pkg.category}-${pkg.package}`} className="block">
+                    <Link to={`/package/${pkg.category}/${pkg.package}/${pkg.version}`} key={`${pkg.category}-${pkg.package}-${pkg.version}`} className="block">
                       <article className="pi-card h-full p-4">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="font-semibold text-[var(--ifm-color-primary)]">{pkg.package}</h3>
