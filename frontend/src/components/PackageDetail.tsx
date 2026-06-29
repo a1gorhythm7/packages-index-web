@@ -2,7 +2,27 @@ import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getHierarchy, getEntities, getPackageDetail } from '../api';
 import { useI18n } from '../i18n';
-import { ArrowLeft, Package as PackageIcon, Server, FileBox, Info, Terminal } from 'lucide-react';
+import { ArrowLeft, Package as PackageIcon, Server, FileBox, Info, Terminal, Copy, ExternalLink } from 'lucide-react';
+
+function formatBytes(size?: number) {
+  if (!size || Number.isNaN(size)) return null;
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let value = size;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`;
+}
+
+function getMirrorLabel(url: string, index: number) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return `Mirror ${index + 1}`;
+  }
+}
 
 function renderTypeSpecificInfo(category: string, typeData: any, t: any) {
   if (!typeData || Object.keys(typeData).length === 0) return null;
@@ -274,53 +294,114 @@ export default function PackageDetail() {
 
             {distfiles.length > 0 && (
               <section>
-                <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold">
-                  <FileBox className="h-5 w-5 text-[var(--subtle)]" />
-                  {t('distfiles')}
-                  <span className="rounded-full bg-[var(--tintColor)] px-2 py-0.5 text-xs text-[var(--subtle)]">
-                    {distfiles.length}
-                  </span>
-                </h2>
+                <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <h2 className="flex items-center gap-2 text-xl font-semibold">
+                      <FileBox className="h-5 w-5 text-[var(--subtle)]" />
+                      {t('distfiles')}
+                      <span className="rounded-full bg-[var(--tintColor)] px-2 py-0.5 text-xs text-[var(--subtle)]">
+                        {distfiles.length}
+                      </span>
+                    </h2>
+                    <p className="mt-1 text-sm text-[var(--subtle)]">
+                      {t('downloadHint', { count: distfiles.length })}
+                    </p>
+                  </div>
+                </div>
                 <div className="space-y-4">
-                  {distfiles.map((file: any, idx: number) => (
-                    <article key={idx} className="pi-card p-5">
-                      <h3 className="font-mono font-semibold text-sm break-all">{file.name}</h3>
-                      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                        {file.size && (
-                          <div>
-                            <span className="text-[var(--subtle)]">{t('size')}: </span>
-                            <span className="font-mono">{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                  {distfiles.map((file: any, idx: number) => {
+                    const downloadUrls = file.resolved_urls?.length ? file.resolved_urls : (file.urls || []);
+
+                    return (
+                    <article key={idx} className="pi-surface overflow-hidden rounded-[1.5rem] border border-[var(--divider)]">
+                      <div className="border-b border-[var(--divider)] bg-[var(--tintColor)]/40 px-5 py-4">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="truncate font-mono text-sm font-semibold text-[var(--text)]">{file.name}</h3>
+                              <span className="pi-chip px-2 py-0.5 text-[10px] font-medium">{idx + 1}</span>
+                            </div>
+                            <p className="mt-1 text-xs text-[var(--subtle)]">
+                              {formatBytes(file.size) ? `${t('size')}: ${formatBytes(file.size)}` : ' '}
+                            </p>
                           </div>
-                        )}
-                        {file.urls && file.urls.length > 0 && (
-                          <div className="col-span-full">
-                            <span className="text-[var(--subtle)] block mb-1">{t('urls')}: </span>
-                            <ul className="list-disc pl-5 font-mono text-xs break-all space-y-1">
-                              {file.urls.map((url: string, uidx: number) => (
-                                <li key={uidx}><a href={url} target="_blank" rel="noreferrer" className="text-[var(--ifm-color-primary)] hover:underline">{url}</a></li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                        {file.checksums && (
-                          <div className="col-span-full">
-                            <span className="text-[var(--subtle)] block mb-1">{t('checksums')}: </span>
-                            {file.checksums.sha256 && <div className="font-mono text-xs break-all text-[var(--light)]"><strong>SHA256:</strong> {file.checksums.sha256}</div>}
-                            {file.checksums.sha512 && <div className="font-mono text-xs break-all text-[var(--light)] mt-1"><strong>SHA512:</strong> {file.checksums.sha512}</div>}
-                          </div>
-                        )}
-                        {file.fetch_restriction && (
-                          <div className="col-span-full bg-[var(--tintColor)] p-3 rounded-md text-xs">
-                            <span className="font-bold">{t('fetchRestriction')}: </span>
-                            <span className="font-mono">{file.fetch_restriction.msgid}</span>
-                            {file.fetch_restriction.params && (
-                              <pre className="mt-2 text-[10px] overflow-auto">{JSON.stringify(file.fetch_restriction.params, null, 2)}</pre>
+                          <div className="flex flex-wrap gap-2">
+                            {downloadUrls?.[0] && (
+                              <a
+                                href={downloadUrls[0]}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="pi-button-secondary inline-flex items-center gap-1 px-3 py-1.5 text-xs"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" />
+                                {t('openLink')}
+                              </a>
                             )}
                           </div>
-                        )}
+                        </div>
+                      </div>
+
+                      <div className="grid gap-5 px-5 py-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+                        <div className="space-y-4">
+                          <div>
+                            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--subtle)]">{t('downloadMirrors')}</div>
+                            <div className="space-y-2">
+                              {downloadUrls.map((url: string, uidx: number) => {
+                                const isPrimary = uidx === 0;
+                                const mirrorLabel = getMirrorLabel(url, uidx);
+                                return (
+                                  <div key={`${url}-${uidx}`} className={`rounded-xl border px-3 py-3 ${isPrimary ? 'border-[var(--ifm-color-primary)] bg-[var(--ifm-color-primary)]/5' : 'border-[var(--divider)] bg-white'}`}>
+                                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                                      <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <span className="text-sm font-medium text-[var(--text)]">{mirrorLabel}</span>
+                                          {isPrimary && <span className="pi-chip px-2 py-0.5 text-[10px] font-medium">{t('primaryMirror')}</span>}
+                                        </div>
+                                        <a href={url} target="_blank" rel="noreferrer" className="mt-1 block break-all font-mono text-xs text-[var(--ifm-color-primary)] hover:underline">
+                                          {url}
+                                        </a>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => navigator.clipboard?.writeText(url)}
+                                        className="inline-flex items-center gap-1 self-start rounded-full border border-[var(--divider)] px-3 py-1.5 text-xs text-[var(--subtle)] transition hover:border-[var(--ifm-color-primary)] hover:text-[var(--text)]"
+                                      >
+                                        <Copy className="h-3.5 w-3.5" />
+                                        {t('copyLink')}
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                        </div>
+
+                        <div className="space-y-4 rounded-2xl bg-[var(--tintColor)]/40 p-4">
+                          <div>
+                            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--subtle)]">{t('checksums')}</div>
+                            <div className="space-y-2 text-xs font-mono break-all text-[var(--light)]">
+                              {file.checksums?.sha256 && <div className="rounded-lg bg-white px-3 py-2"><span className="mr-2 font-semibold text-[var(--text)]">SHA256</span>{file.checksums.sha256}</div>}
+                              {file.checksums?.sha512 && <div className="rounded-lg bg-white px-3 py-2"><span className="mr-2 font-semibold text-[var(--text)]">SHA512</span>{file.checksums.sha512}</div>}
+                              {!file.checksums?.sha256 && !file.checksums?.sha512 && <div className="text-[var(--subtle)]">{t('noChecksum')}</div>}
+                            </div>
+                          </div>
+
+                          {file.fetch_restriction && (
+                            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                              <div className="font-semibold">{t('fetchRestriction')}</div>
+                              <div className="mt-1 font-mono">{file.fetch_restriction.msgid}</div>
+                              {file.fetch_restriction.params && (
+                                <pre className="mt-2 overflow-auto rounded-lg bg-white/70 p-2 text-[10px]">{JSON.stringify(file.fetch_restriction.params, null, 2)}</pre>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </article>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             )}

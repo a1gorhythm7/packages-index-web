@@ -15,7 +15,7 @@ app.add_middleware(
 
 # Load data into memory at startup
 REPO_PATH = Path(__file__).parent.parent / "packages-index"
-ENTITIES, PACKAGES = load_data(str(REPO_PATH))
+ENTITIES, PACKAGES, MIRRORS = load_data(str(REPO_PATH))
 
 def get_entity_id(entity):
     # The true ID used in relationships is the filename stem
