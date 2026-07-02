@@ -1,37 +1,49 @@
 import axios from 'axios';
 
-const api = axios.create({
-  baseURL: 'http://localhost:8000/api',
-});
-
 export const getEntities = async (type?: string, query?: string) => {
-  const params = new URLSearchParams();
-  if (type) params.append('type', type);
-  if (query) params.append('q', query);
-  const res = await api.get(`/entities?${params.toString()}`);
-  return res.data;
+  const res = await axios.get(`${import.meta.env.BASE_URL}api/entities.json`);
+  let data = res.data;
+  if (type) {
+    data = data.filter((e: any) => e.type === type);
+  }
+  if (query) {
+    const q = query.toLowerCase();
+    data = data.filter((e: any) => 
+      e.id.toLowerCase().includes(q) || e.display_name.toLowerCase().includes(q)
+    );
+  }
+  return data;
 };
 
 export const getPackages = async (category?: string, pkg?: string, query?: string) => {
-  const params = new URLSearchParams();
-  if (category) params.append('category', category);
-  if (pkg) params.append('package', pkg);
-  if (query) params.append('q', query);
-  const res = await api.get(`/packages?${params.toString()}`);
-  return res.data;
+  const res = await axios.get(`${import.meta.env.BASE_URL}api/packages.json`);
+  let data = res.data;
+  if (category) {
+    data = data.filter((p: any) => p.category === category);
+  }
+  if (pkg) {
+    data = data.filter((p: any) => p.package === pkg);
+  }
+  if (query) {
+    const q = query.toLowerCase();
+    data = data.filter((p: any) => 
+      p.package.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q)
+    );
+  }
+  return data;
 };
 
 export const getHierarchy = async () => {
-  const res = await api.get('/hierarchy');
+  const res = await axios.get(`${import.meta.env.BASE_URL}api/hierarchy.json`);
   return res.data;
 };
 
 export const getEntityDetail = async (type: string, id: string) => {
-  const res = await api.get(`/entities/${type}/${id}`);
+  const res = await axios.get(`${import.meta.env.BASE_URL}api/entities/${type}/${id}.json`);
   return res.data;
 };
 
 export const getPackageDetail = async (category: string, pkg: string, version: string) => {
-  const res = await api.get(`/packages/${category}/${pkg}/${version}`);
+  const res = await axios.get(`${import.meta.env.BASE_URL}api/packages/${category}/${pkg}/${version}.json`);
   return res.data;
 };
