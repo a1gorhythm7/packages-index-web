@@ -364,10 +364,11 @@ export default function PackageDetail() {
                                       <button
                                         type="button"
                                         onClick={() => navigator.clipboard?.writeText(url)}
-                                        className="inline-flex items-center gap-1 self-start rounded-full border border-[var(--divider)] px-3 py-1.5 text-xs text-[var(--subtle)] transition hover:border-[var(--ifm-color-primary)] hover:text-[var(--text)]"
+                                        className="inline-flex items-center justify-center self-start rounded-full border border-[var(--divider)] p-2 text-xs text-[var(--subtle)] transition hover:border-[var(--ifm-color-primary)] hover:text-[var(--text)]"
+                                        title={t('copyLink')}
+                                        aria-label={t('copyLink')}
                                       >
                                         <Copy className="h-3.5 w-3.5" />
-                                        {t('copyLink')}
                                       </button>
                                     </div>
                                   </div>

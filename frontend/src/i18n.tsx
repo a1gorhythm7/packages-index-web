@@ -12,7 +12,7 @@ type I18nContextValue = {
 const dictionaries: Record<Locale, Dict> = {
   'en-US': {
     appTitle: 'Packages Index',
-    appSubtitle: 'Explore devices and packages with structured filters.',
+    appSubtitle: '',
     searchPlaceholderDevices: 'Search devices, variants, arch, or CPU…',
     searchPlaceholderPackages: 'Search packages, categories, or descriptions…',
     listByDevice: 'List by Device',
